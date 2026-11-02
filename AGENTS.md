@@ -11,25 +11,31 @@
 - **UI 组件**: shadcn/ui (基于 Radix UI)
 - **Styling**: Tailwind CSS 4
 - **AI SDK**: coze-coding-dev-sdk
+- **Auth（阶段一，分支 feature/better-auth）**: better-auth + Neon Postgres；详见 `docs/BETTER_AUTH_PHASE1.md`
 
 ## 目录结构
 
 ```
 ├── public/                 # 静态资源
+├── docs/                   # 开发交接文档（含 Better Auth 阶段说明）
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx        # 角色选择首页
 │   │   ├── layout.tsx      # 根布局
 │   │   ├── globals.css     # 全局样式
+│   │   ├── login/ / register/  # Better Auth 邮箱登录注册
 │   │   ├── chat/[id]/
 │   │   │   └── page.tsx    # 聊天页面 (核心)
 │   │   └── api/
+│   │       ├── auth/[...all]/route.ts  # Better Auth handler
 │   │       ├── chat/route.ts         # LLM流式聊天API
+│   │       ├── chat-session/route.ts # D1会话读写（登录强制 u_<userId>）
 │   │       ├── tts/route.ts          # TTS语音合成API
 │   │       ├── generate-avatar/route.ts  # 头像生成API
 │   │       └── generate-selfie/route.ts  # 自拍生成API
 │   ├── components/ui/      # Shadcn UI 组件库
 │   └── lib/
+│       ├── auth.ts / auth-client.ts / auth-device.ts  # Better Auth
 │       ├── girlfriends.ts  # 四位女友角色配置数据
 │       ├── chat-session.ts # 聊天会话管理工具
 │       └── utils.ts        # 通用工具函数
@@ -56,6 +62,11 @@
 - `/api/tts` - POST, 传入text和speaker参数，返回audioUri
 - `/api/generate-avatar` - POST, 传入prompt生成角色头像
 - `/api/generate-selfie` - POST, 传入prompt和可选的avatarImageUrl生成自拍
+- `/api/auth/*` - Better Auth（邮箱密码）；`/api/chat-session` 对登录用户强制 `u_<userId>`
+
+### 认证（阶段一）
+- 未登录可匿名聊天；登录后聊天写入 `u_<userId>`，与匿名数据隔离且不自动迁移
+- 交接与验收细节：`docs/BETTER_AUTH_PHASE1.md`；勿将密钥写入仓库；未批准前勿合并 main / 部署生产
 
 ## 开发规范
 

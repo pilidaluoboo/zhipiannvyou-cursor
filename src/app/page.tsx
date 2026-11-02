@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthBar } from "@/components/auth-bar";
 import { GIRLFRIENDS } from "@/lib/girlfriends";
 import { useRouter } from "next/navigation";
 import { useState, useCallback } from "react";
@@ -48,7 +49,8 @@ export default function HomePage() {
   }, [welcomeEmail]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-amber-50 to-purple-50 flex flex-col items-center justify-center p-4">
+    <div className="relative min-h-screen bg-gradient-to-br from-rose-50 via-amber-50 to-purple-50 flex flex-col items-center justify-center p-4">
+      <AuthBar />
       {/* Title */}
       <div className="text-center mb-10">
         <h1 className="text-4xl font-bold text-gray-800 mb-3 tracking-wide">
@@ -56,6 +58,9 @@ export default function HomePage() {
         </h1>
         <p className="text-gray-500 text-base">
           选择你想要聊天的女友，开始甜蜜对话
+        </p>
+        <p className="text-xs text-gray-400 mt-2">
+          未登录也可体验；登录后新聊天记录会绑定到你的账号
         </p>
       </div>
 

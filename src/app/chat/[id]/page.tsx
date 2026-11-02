@@ -22,6 +22,8 @@ import {
   saveChatSession,
 } from "@/lib/chat-store-client";
 import { buildSelfiePrompt } from "@/lib/selfie-prompt";
+import { useSession } from "@/lib/auth-client";
+import { userScopedDeviceId } from "@/lib/auth-device";
 
 // ===== Sub-components =====
 
@@ -238,6 +240,7 @@ export default function ChatPage() {
   const router = useRouter();
   const girlfriendId = params.id as string;
   const girlfriend = getGirlfriend(girlfriendId);
+  const { data: authSession, isPending: authPending } = useSession();
 
   const [session, setSession] = useState<ChatSession | null>(null);
   const [deviceId, setDeviceId] = useState("");
@@ -254,15 +257,19 @@ export default function ChatPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // 从 D1 恢复会话；失败则新建
+  // 已登录：使用 u_<userId>；未登录：匿名 deviceId（不迁移旧匿名数据）
   useEffect(() => {
-    if (!girlfriend) return;
+    if (!girlfriend || authPending) return;
 
     let cancelled = false;
     setSessionReady(false);
     setSession(null);
 
     const boot = async () => {
-      const id = getOrCreateDeviceId();
+      const userId = authSession?.user?.id;
+      const id = userId
+        ? userScopedDeviceId(userId)
+        : getOrCreateDeviceId();
       if (cancelled) return;
       setDeviceId(id);
 
@@ -298,7 +305,7 @@ export default function ChatPage() {
     return () => {
       cancelled = true;
     };
-  }, [girlfriendId, girlfriend]);
+  }, [girlfriendId, girlfriend, authPending, authSession?.user?.id]);
 
   // 会话变更后防抖写入 D1
   useEffect(() => {
