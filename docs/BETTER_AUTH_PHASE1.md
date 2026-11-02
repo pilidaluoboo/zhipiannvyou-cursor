@@ -1,7 +1,7 @@
 # Better Auth 第一阶段｜开发说明与交接
 
-> 分支：`feature/better-auth`  
-> 状态：**本地验收通过，未合并 main，未部署生产**  
+> 分支：`feature/better-auth` → 合并 `main` 后生产部署  
+> 状态：**已部署 Vercel 生产（仍保留 Vercel Authentication SSO）**  
 > 更新：2026-11-02
 
 本文档供 Cursor / Codex 交替接手使用。**不要**把本阶段直接合入 main 或部署正式站；**不要**关闭 Vercel Authentication；**不要**迁移或删除现有匿名聊天数据。
