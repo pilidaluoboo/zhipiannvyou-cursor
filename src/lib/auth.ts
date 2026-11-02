@@ -1,5 +1,8 @@
+import { creem } from "@creem_io/better-auth";
 import { betterAuth } from "better-auth";
 import { Pool } from "pg";
+import { assertCreemTestOnly } from "@/lib/creem";
+import { recordCreemBillingEvent } from "@/lib/creem-events";
 
 /**
  * Better Auth（学习/内部测试）
@@ -46,6 +49,11 @@ function buildTrustedOrigins(baseURL: string): string[] {
 
 const baseURL = resolveBaseURL();
 
+assertCreemTestOnly();
+
+const creemApiKey = process.env.CREEM_API_KEY?.trim() || "";
+const creemWebhookSecret = process.env.CREEM_WEBHOOK_SECRET?.trim() || "";
+
 export const auth = betterAuth({
   database: new Pool({
     connectionString,
@@ -64,6 +72,41 @@ export const auth = betterAuth({
     // 内部测试阶段：不要求邮箱验证；正式开放前需开启并接邮件服务
     requireEmailVerification: false,
   },
+  plugins: [
+    creem({
+      apiKey: creemApiKey,
+      webhookSecret: creemWebhookSecret || undefined,
+      // 显式测试模式，禁止用 NODE_ENV 推断正式扣款
+      testMode: true,
+      persistSubscriptions: true,
+      defaultSuccessUrl: "/billing/success",
+      onCheckoutCompleted: async (data) => {
+        const product = data.product;
+        const productId =
+          product && typeof product === "object" && "id" in product
+            ? String(product.id)
+            : "";
+        const expected = process.env.CREEM_PRODUCT_ID?.trim() || "";
+        const mode = "mode" in data ? String(data.mode) : "";
+        if (mode === "prod" || (expected && productId && productId !== expected)) {
+          await recordCreemBillingEvent({
+            webhookId: data.webhookId ? `${data.webhookId}:rejected` : undefined,
+            webhookEventType: mode === "prod" ? "live_mode_event" : "product_mismatch",
+            metadata:
+              data.metadata && typeof data.metadata === "object"
+                ? { referenceId: data.metadata.referenceId }
+                : undefined,
+          });
+        }
+      },
+      onRefundCreated: async (data) => {
+        await recordCreemBillingEvent(data);
+      },
+      onDisputeCreated: async (data) => {
+        await recordCreemBillingEvent(data);
+      },
+    }),
+  ],
   // 预留 Google 等 OAuth：取消注释并配置环境变量即可
   // socialProviders: {
   //   google: {

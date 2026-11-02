@@ -67,6 +67,7 @@
 ### 认证（阶段一）
 - 未登录可匿名聊天；登录后聊天写入 `u_<userId>`，与匿名数据隔离且不自动迁移
 - 交接与验收细节：`docs/BETTER_AUTH_PHASE1.md`；勿将密钥写入仓库；未批准前勿合并 main / 部署生产
+- Creem 测试订阅（分支 `feature/creem-subscription`）：`docs/CREEM_PAYMENT_PHASE1.md`。只允许 Test Mode，禁止用 `NODE_ENV` 打开正式扣款
 
 ## 开发规范
 

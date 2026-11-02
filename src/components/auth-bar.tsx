@@ -20,6 +20,9 @@ export function AuthBar() {
         <span className="text-gray-600 max-w-[160px] truncate" title={session.user.email}>
           {session.user.name || session.user.email}
         </span>
+        <Link href="/account" className="text-gray-700 hover:text-gray-900">
+          会员
+        </Link>
         <button
           type="button"
           className="rounded-lg border border-gray-200 bg-white/80 px-3 py-1.5 text-gray-700 hover:bg-white"
@@ -35,6 +38,9 @@ export function AuthBar() {
 
   return (
     <div className="absolute top-4 right-4 flex items-center gap-2 text-sm">
+      <Link href="/account" className="text-gray-600 hover:text-gray-900">
+        会员
+      </Link>
       <Link
         href="/login"
         className="rounded-lg border border-gray-200 bg-white/80 px-3 py-1.5 text-gray-700 hover:bg-white"
